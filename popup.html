@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Translate & AI Agent Search</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="popup-container">
+    <!-- Header -->
+    <header class="popup-header">
+      <div class="brand">
+        <img src="icons/icon48.png" alt="Logo" class="brand-icon">
+        <div class="brand-text">
+          <h1>Translate & AI Agent</h1>
+          <span id="statusBadge" class="badge badge-active">เปิดใช้งาน</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Master Switch -->
+    <div class="section-switch">
+      <div class="switch-info">
+        <span class="switch-title">เปิดการทำงานส่วนขยาย</span>
+        <span class="switch-desc">คุมคำเพื่อแปล & กด Enter ให้ AI สำรวจ</span>
+      </div>
+      <label class="toggle-switch">
+        <input type="checkbox" id="extensionToggle" checked>
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <!-- Current Site Status & Block/Unblock -->
+    <div class="site-status-card" id="siteStatusCard">
+      <div class="site-header-row">
+        <div class="site-row">
+          <span class="site-label">เว็บไซต์ปัจจุบัน:</span>
+          <span class="site-domain" id="currentDomain">กำลังโหลด...</span>
+        </div>
+        <span class="site-state" id="siteStateBadge">กำลังตรวจสอบ...</span>
+      </div>
+      <div class="site-action-row">
+        <button type="button" id="toggleBlockBtn" class="btn btn-site-action" disabled>
+          <span id="toggleBlockIcon">🚫</span>
+          <span id="toggleBlockText">บล็อกเว็บไซต์นี้</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Token Usage & Quota Card with Progress Bar (หลอดพลัง) -->
+    <div class="quota-card">
+      <div class="quota-title-row">
+        <span class="quota-icon">⚡</span>
+        <span class="quota-title">หลอดพลัง Token & โควต้า (Gemini)</span>
+      </div>
+
+      <div class="quota-meta">
+        <div class="meta-item">
+          <span class="meta-label">โมเดล</span>
+          <span class="meta-value" id="activeModelName">gemini-1.5-flash</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">โหมด</span>
+          <span class="meta-value" id="activePromptMode">ผู้เรียนภาษา</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">คำขอวันนี้</span>
+          <span class="meta-value" id="requestsToday">0 / 1,500</span>
+        </div>
+      </div>
+
+      <!-- Token Progress Bar (หลอดพลัง Tokens) -->
+      <div class="progress-section">
+        <div class="progress-label-row">
+          <span class="progress-label">🔋 หลอดพลัง Tokens วันนี้</span>
+          <span class="progress-value" id="tokenPercentText">0%</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="tokenProgressBar" style="width: 0%;"></div>
+        </div>
+        <div class="progress-detail-row">
+          <span class="detail-used" id="tokensUsedDetail">ใช้ไป: 0 Tokens</span>
+          <span class="detail-remain" id="tokensRemainDetail">เหลือ: 1,000,000 Tokens</span>
+        </div>
+      </div>
+
+      <!-- Requests Progress Bar (หลอดพลัง คำขอ/วัน) -->
+      <div class="progress-section" style="margin-top: 10px;">
+        <div class="progress-label-row">
+          <span class="progress-label">📊 โควต้าคำขอ (1,500 ครั้ง/วัน)</span>
+          <span class="progress-value" id="requestPercentText">0%</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill progress-bar-requests" id="requestProgressBar" style="width: 0%;"></div>
+        </div>
+        <div class="progress-detail-row">
+          <span class="detail-used" id="requestsUsedDetail">ใช้ไป: 0 คำขอ</span>
+          <span class="detail-remain" id="requestsRemainDetail">เหลือ: 1,500 คำขอ</span>
+        </div>
+      </div>
+
+      <div class="last-token-row">
+        <span class="last-token-label">คำขอล่าสุด:</span>
+        <strong id="lastTokens" class="last-token-value">0 Tokens</strong>
+      </div>
+
+      <div id="noKeyWarning" class="key-warning" style="display: none;">
+        ⚠️ ยังไม่ได้ตั้งค่า Gemini API Key — โปรดใส่คีย์ในหน้าตั้งค่า
+      </div>
+    </div>
+
+    <!-- Footer Actions -->
+    <div class="popup-footer">
+      <button type="button" id="openSettingsBtn" class="btn btn-settings">
+        <span>⚙️ ตั้งค่าการใช้งาน (Settings)</span>
+      </button>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

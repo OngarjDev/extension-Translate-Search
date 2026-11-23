@@ -13,17 +13,25 @@
       <div class="brand">
         <img src="icons/icon48.png" alt="Logo" class="brand-icon">
         <div class="brand-text">
-          <h1>Translate & AI Agent</h1>
-          <span id="statusBadge" class="badge badge-active">เปิดใช้งาน</span>
+          <h1 data-i18n="brandTitle">Translate & AI Agent</h1>
+          <span id="statusBadge" class="badge badge-active" data-i18n="statusActive">เปิดใช้งาน</span>
         </div>
+      </div>
+
+      <!-- Language Switcher at Top Right (Thai & English) -->
+      <div class="lang-switcher">
+        <select id="uiLangSelect" class="lang-select" title="Change Menu Language / เปลี่ยนภาษาเมนู">
+          <option value="th">🇹🇭 ไทย</option>
+          <option value="en">🇺🇸 EN</option>
+        </select>
       </div>
     </header>
 
     <!-- Master Switch -->
     <div class="section-switch">
       <div class="switch-info">
-        <span class="switch-title">เปิดการทำงานส่วนขยาย</span>
-        <span class="switch-desc">คุมคำเพื่อแปล & กด Enter ให้ AI สำรวจ</span>
+        <span class="switch-title" data-i18n="switchTitle">เปิดการทำงานส่วนขยาย</span>
+        <span class="switch-desc" data-i18n="switchDesc">คุมคำเพื่อแปล & กด Enter ให้ AI สำรวจ</span>
       </div>
       <label class="toggle-switch">
         <input type="checkbox" id="extensionToggle" checked>
@@ -31,11 +39,39 @@
       </label>
     </div>
 
+    <!-- Quick Mode & Model Selector (Dropdowns) -->
+    <div class="config-card">
+      <div class="config-title-row">
+        <span class="config-icon">⚡</span>
+        <span class="config-title" data-i18n="quickConfigTitle">ปรับแต่งการทำงานด่วน</span>
+      </div>
+
+      <div class="config-grid">
+        <div class="config-item">
+          <label for="popupPromptMode" class="config-label" data-i18n="promptModeLabel">โหมดการวิเคราะห์</label>
+          <select id="popupPromptMode" class="form-select">
+            <option value="learner" data-i18n="modeLearner">🎓 ผู้เรียนภาษา</option>
+            <option value="researcher" data-i18n="modeResearcher">🔬 นักวิจัย</option>
+            <option value="custom" data-i18n="modeCustom">⚙️ กำหนดเอง</option>
+          </select>
+        </div>
+
+        <div class="config-item">
+          <label for="popupGeminiModel" class="config-label" data-i18n="modelLabel">โมเดล AI (Gemini)</label>
+          <select id="popupGeminiModel" class="form-select">
+            <option value="gemini-1.5-flash">Gemini 1.5 Flash</option>
+            <option value="gemini-2.0-flash">Gemini 2.0 Flash</option>
+            <option value="gemini-1.5-pro">Gemini 1.5 Pro</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
     <!-- Current Site Status & Block/Unblock -->
     <div class="site-status-card" id="siteStatusCard">
       <div class="site-header-row">
         <div class="site-row">
-          <span class="site-label">เว็บไซต์ปัจจุบัน:</span>
+          <span class="site-label" data-i18n="siteLabel">เว็บไซต์ปัจจุบัน:</span>
           <span class="site-domain" id="currentDomain">กำลังโหลด...</span>
         </div>
         <span class="site-state" id="siteStateBadge">กำลังตรวจสอบ...</span>
@@ -43,37 +79,37 @@
       <div class="site-action-row">
         <button type="button" id="toggleBlockBtn" class="btn btn-site-action" disabled>
           <span id="toggleBlockIcon">🚫</span>
-          <span id="toggleBlockText">บล็อกเว็บไซต์นี้</span>
+          <span id="toggleBlockText">ปิดใช้งานเฉพาะ...</span>
         </button>
       </div>
     </div>
 
-    <!-- Token Usage & Quota Card with Progress Bar (หลอดพลัง) -->
+    <!-- Token Usage & Quota Card (แสดงผลทุกหลอดพลัง ไม่ต้องย่อ) -->
     <div class="quota-card">
       <div class="quota-title-row">
         <span class="quota-icon">⚡</span>
-        <span class="quota-title">หลอดพลัง Token & โควต้า (Gemini)</span>
+        <span class="quota-title" data-i18n="quotaTitle">หลอดพลัง Token & โควต้า (Gemini)</span>
       </div>
 
-      <div class="quota-meta">
-        <div class="meta-item">
-          <span class="meta-label">โมเดล</span>
-          <span class="meta-value" id="activeModelName">gemini-1.5-flash</span>
-        </div>
-        <div class="meta-item">
-          <span class="meta-label">โหมด</span>
-          <span class="meta-value" id="activePromptMode">ผู้เรียนภาษา</span>
-        </div>
-        <div class="meta-item">
-          <span class="meta-label">คำขอวันนี้</span>
-          <span class="meta-value" id="requestsToday">0 / 1,500</span>
-        </div>
-      </div>
-
-      <!-- Token Progress Bar (หลอดพลัง Tokens) -->
+      <!-- Requests Progress Bar (หลอดพลังคำขอ 1,500 ครั้ง/วัน) -->
       <div class="progress-section">
         <div class="progress-label-row">
-          <span class="progress-label">🔋 หลอดพลัง Tokens วันนี้</span>
+          <span class="progress-label" id="requestQuotaLabel" data-i18n="requestQuotaLabel">📊 โควต้าคำขอ (1,500 ครั้ง/วัน)</span>
+          <span class="progress-value" id="requestPercentText">0%</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="requestProgressBar" style="width: 0%;"></div>
+        </div>
+        <div class="progress-detail-row">
+          <span class="detail-used" id="requestsUsedDetail">ใช้ไป: 0 คำขอ</span>
+          <span class="detail-remain" id="requestsRemainDetail">เหลือ: 1,500 คำขอ</span>
+        </div>
+      </div>
+
+      <!-- Token Progress Bar (หลอดพลัง Tokens วันนี้) -->
+      <div class="progress-section" style="margin-top: 8px;">
+        <div class="progress-label-row">
+          <span class="progress-label" id="tokenQuotaLabel" data-i18n="tokenQuotaLabel">🔋 หลอดพลัง Tokens วันนี้ (1,000,000)</span>
           <span class="progress-value" id="tokenPercentText">0%</span>
         </div>
         <div class="progress-bar-bg">
@@ -85,39 +121,29 @@
         </div>
       </div>
 
-      <!-- Requests Progress Bar (หลอดพลัง คำขอ/วัน) -->
-      <div class="progress-section" style="margin-top: 10px;">
-        <div class="progress-label-row">
-          <span class="progress-label">📊 โควต้าคำขอ (1,500 ครั้ง/วัน)</span>
-          <span class="progress-value" id="requestPercentText">0%</span>
-        </div>
-        <div class="progress-bar-bg">
-          <div class="progress-bar-fill progress-bar-requests" id="requestProgressBar" style="width: 0%;"></div>
-        </div>
-        <div class="progress-detail-row">
-          <span class="detail-used" id="requestsUsedDetail">ใช้ไป: 0 คำขอ</span>
-          <span class="detail-remain" id="requestsRemainDetail">เหลือ: 1,500 คำขอ</span>
-        </div>
-      </div>
-
+      <!-- Last Request Token Stats -->
       <div class="last-token-row">
-        <span class="last-token-label">คำขอล่าสุด:</span>
+        <span class="last-token-label" data-i18n="lastTokenLabel">คำขอล่าสุด:</span>
         <strong id="lastTokens" class="last-token-value">0 Tokens</strong>
       </div>
 
-      <div id="noKeyWarning" class="key-warning" style="display: none;">
+      <div id="noKeyWarning" class="key-warning" data-i18n="noKeyWarning" style="display: none;">
         ⚠️ ยังไม่ได้ตั้งค่า Gemini API Key — โปรดใส่คีย์ในหน้าตั้งค่า
       </div>
     </div>
 
-    <!-- Footer Actions -->
+    <!-- Footer Actions with Support Button at the Very Bottom -->
     <div class="popup-footer">
       <button type="button" id="openSettingsBtn" class="btn btn-settings">
-        <span>⚙️ ตั้งค่าการใช้งาน (Settings)</span>
+        <span data-i18n="btnSettings">⚙️ ตั้งค่าการใช้งานเพิ่มเติม (Settings)</span>
       </button>
+      <a href="https://ko-fi.com/radomideas" target="_blank" rel="noopener" class="btn btn-donate">
+        <span data-i18n="btnDonate">❤️ สนับสนุนผลงาน</span>
+      </a>
     </div>
   </div>
 
+  <script src="i18n.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

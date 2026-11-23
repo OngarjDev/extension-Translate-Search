@@ -1,6 +1,7 @@
-// options.js - Settings logic with dynamic Gemini models discovery & prompt templates
+// options.js - Settings logic with dynamic Gemini models discovery, prompt templates & i18n support
 
 document.addEventListener('DOMContentLoaded', () => {
+  const uiLangSelect = document.getElementById('uiLangSelect');
   const geminiApiKeyInput = document.getElementById('geminiApiKey');
   const toggleKeyBtn = document.getElementById('toggleKeyBtn');
   const testKeyBtn = document.getElementById('testKeyBtn');
@@ -22,8 +23,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const saveBtn = document.getElementById('saveBtn');
   const saveStatus = document.getElementById('saveStatus');
 
+  let currentLang = 'th';
+  let currentCachedModels = [];
+
   const TEMPLATES = {
-    learner: `คุณคือ AI ผู้ช่วยเชี่ยวชาญด้านภาษาสำหรับผู้เรียน (Language Learning Assistant)
+    th: {
+      learner: `คุณคือ AI ผู้ช่วยเชี่ยวชาญด้านภาษาสำหรับผู้เรียน (Language Learning Assistant)
 กรุณาวิเคราะห์คำหรือข้อความต่อไปนี้:
 
 คำ/ข้อความที่เลือก: "{text}"
@@ -45,7 +50,7 @@ document.addEventListener('DOMContentLoaded', () => {
 ---
 4. 📝 **ตัวอย่างประโยคจริง**: 1 ประโยคตัวอย่างที่พบได้บ่อยในชีวิตประจำวัน พร้อมคำแปลไทย`,
 
-    researcher: `คุณคือ AI ผู้ช่วยวิจัยทางวิชาการ (Academic Research Assistant)
+      researcher: `คุณคือ AI ผู้ช่วยวิจัยทางวิชาการ (Academic Research Assistant)
 กรุณาวิเคราะห์และอธิบายคำ ข้อความ หรือแนวคิดต่อไปนี้ในเชิงลึกสำหรับนักวิจัย (Researcher):
 
 คำ/แนวคิดที่เลือก: "{text}"
@@ -66,16 +71,96 @@ document.addEventListener('DOMContentLoaded', () => {
 3. 📚 **ขอบเขตและสาขาที่พบบ่อย**: ระบุเพียง 2-3 สาขาวิจัยหลักเท่านั้น (เช่น AI, Biomedical) พร้อมขั้นตอนหรือบริบทสั้นๆ
 ---
 4. 📝 **ตัวอย่างการนำไปใช้ในงานวิจัย**: ตัวอย่างประโยคหรือกรณีศึกษาเชิงวิชาการ พร้อมคำแปลไทย`
+    },
+
+    en: {
+      learner: `You are an expert AI Language Learning Assistant.
+Analyze the following selected word or phrase in depth for a language learner:
+
+Selected word/phrase: "{text}"
+{context}
+Target Output Language: English
+
+CRITICAL RULES:
+- The entire output MUST be written strictly in English.
+- DO NOT use any Thai language or Thai characters anywhere in the response.
+- DO NOT output any greetings, introductory pleasantries, or concluding remarks. Start directly with item 1.
+- Do not leave empty lines; use "---" dividers to separate sections.
+- Use normal/regular font weight for standard descriptions.
+- When you mention advanced, uncommon, or academic vocabulary in the explanation, wrap each term in double brackets [[term]], e.g. [[ubiquitous]], [[consequence]], so the reader can click to explore it.
+
+ANALYSIS STRUCTURE:
+1. 📌 **Part of Speech & Contextual Meaning**: State the part of speech and primary meaning fitting this specific context.
+---
+2. 🔍 **Sentence & Context Analysis**: Analyze how the surrounding sentence connects to and clarifies the meaning of the selected word.
+---
+3. 💡 **Nuances & Key Vocabulary**: Explain nuances, collocations, or common idioms (remember to wrap key/advanced vocabulary in [[...]]).
+---
+4. 📝 **Real Example Sentence**: 1 practical everyday example sentence.`,
+
+      researcher: `You are an expert Academic Research Assistant.
+Analyze and explain the following term, phrase, or concept in depth for a Researcher:
+
+Selected term/concept: "{text}"
+{context}
+Target Output Language: English
+
+CRITICAL RULES:
+- The entire output MUST be written strictly in English.
+- DO NOT use any Thai language or Thai characters anywhere in the response.
+- DO NOT output any greetings, introductory remarks, or concluding filler. Start directly with item 1.
+- Do not leave empty lines; use "---" dividers to separate sections.
+- Use normal/regular font weight for standard descriptions.
+- When you mention specialized technical terms or advanced academic concepts in the explanation, wrap each in double brackets [[term]], e.g. [[methodology]], [[heterogeneity]], so the reader can click to explore it.
+
+ANALYSIS STRUCTURE:
+1. 🔬 **In-Depth Definition & Mechanics**: Academic definition, underlying theory, and operational mechanisms or processes.
+---
+2. 🔍 **Academic Context Analysis**: Analyze the sentence structure and relationship between the selected term and its surrounding academic context.
+---
+3. 📚 **Common Research Fields**: Strictly list only 2-3 primary research fields (e.g. AI, Biomedical) with brief operational context.
+---
+4. 📝 **Research Application Example**: 1 academic sentence or case study example.`
+    }
   };
 
-  let currentCachedModels = [];
+  function t(key, params) {
+    if (window.TS_I18N && typeof window.TS_I18N.t === 'function') {
+      return window.TS_I18N.t(key, currentLang, params);
+    }
+    return key;
+  }
+
+  function applyLanguage(lang) {
+    currentLang = (lang === 'en') ? 'en' : 'th';
+    if (uiLangSelect) {
+      uiLangSelect.value = currentLang;
+    }
+    if (window.TS_I18N && typeof window.TS_I18N.applyI18n === 'function') {
+      window.TS_I18N.applyI18n(currentLang);
+    }
+
+    if (currentCachedModels.length > 0 && modelsInfoText) {
+      modelsInfoText.innerHTML = t('modelsDiscoveredInfo', { count: currentCachedModels.length });
+    }
+  }
+
+  if (uiLangSelect) {
+    uiLangSelect.addEventListener('change', () => {
+      const selectedLang = uiLangSelect.value;
+      chrome.storage.sync.set({ uiLang: selectedLang }, () => {
+        applyLanguage(selectedLang);
+      });
+    });
+  }
 
   // Toggle custom prompt visibility
   function updatePromptModeUI(mode) {
     if (mode === 'custom') {
       customPromptContainer.style.display = 'block';
       if (!customPromptTextarea.value.trim()) {
-        customPromptTextarea.value = TEMPLATES.learner;
+        const langTemplates = TEMPLATES[currentLang] || TEMPLATES.th;
+        customPromptTextarea.value = langTemplates.learner;
       }
     } else {
       customPromptContainer.style.display = 'none';
@@ -87,16 +172,19 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   loadLearnerTemplateBtn.addEventListener('click', () => {
-    customPromptTextarea.value = TEMPLATES.learner;
+    const langTemplates = TEMPLATES[currentLang] || TEMPLATES.th;
+    customPromptTextarea.value = langTemplates.learner;
   });
 
   loadResearcherTemplateBtn.addEventListener('click', () => {
-    customPromptTextarea.value = TEMPLATES.researcher;
+    const langTemplates = TEMPLATES[currentLang] || TEMPLATES.th;
+    customPromptTextarea.value = langTemplates.researcher;
   });
 
   // Load saved options
   chrome.storage.sync.get(
     {
+      uiLang: 'th',
       geminiApiKey: '',
       geminiModel: 'gemini-1.5-flash',
       targetLang: 'th',
@@ -106,8 +194,11 @@ document.addEventListener('DOMContentLoaded', () => {
       cachedModels: []
     },
     (items) => {
+      currentLang = items.uiLang || 'th';
+      applyLanguage(currentLang);
+
       geminiApiKeyInput.value = items.geminiApiKey || '';
-      targetLangSelect.value = items.targetLang || 'th';
+      targetLangSelect.value = (items.targetLang === 'en') ? 'en' : 'th';
       blocklistTextarea.value = items.blocklist || '';
       promptModeSelect.value = items.promptMode || 'learner';
       customPromptTextarea.value = items.customPrompt || '';
@@ -147,7 +238,6 @@ document.addEventListener('DOMContentLoaded', () => {
       geminiModelSelect.appendChild(opt);
     });
 
-    // Determine which model to select
     const match = models.find(m => m.id === selectedId);
     if (match) {
       geminiModelSelect.value = selectedId;
@@ -179,7 +269,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     if (modelsInfoText) {
-      modelsInfoText.innerHTML = `ตรวจพบ <strong>${models.length} โมเดล</strong> ที่พร้อมใช้งาน (คลิกที่ชื่อโมเดลเพื่อเลือกได้ทันที):`;
+      modelsInfoText.innerHTML = t('modelsDiscoveredInfo', { count: models.length });
     }
   }
 
@@ -203,12 +293,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const key = geminiApiKeyInput.value.trim();
 
     if (!key) {
-      showTestResult('กรุณากรอก API Key ก่อนกดทดสอบ', 'error');
+      showTestResult(t('testKeyRequired'), 'error');
       return;
     }
 
     testKeyBtn.disabled = true;
-    showTestResult('กำลังเชื่อมต่อและดึงรายชื่อโมเดล...', '');
+    showTestResult(t('testConnecting'), '');
 
     chrome.runtime.sendMessage(
       { action: 'TEST_API_KEY', apiKey: key },
@@ -221,11 +311,11 @@ document.addEventListener('DOMContentLoaded', () => {
           populateModelsDropdown(currentCachedModels, geminiModelSelect.value);
           renderModelBadges(currentCachedModels, geminiModelSelect.value);
 
-          showTestResult(`✅ ${message} พบทั้งหมด ${currentCachedModels.length} โมเดลที่พร้อมใช้งาน (อัปเดตตัวเลือกในดรอปดาวน์แล้ว)`, 'success');
+          showTestResult(t('testSuccess', { message: message || '', count: currentCachedModels.length }), 'success');
 
           chrome.storage.sync.set({ cachedModels: currentCachedModels });
         } else {
-          showTestResult(`❌ การทดสอบล้มเหลว: ${response?.error || 'เชื่อมต่อไม่ได้'}`, 'error');
+          showTestResult(t('testFailed', { error: response?.error || 'Cannot connect' }), 'error');
         }
       }
     );
@@ -259,11 +349,18 @@ document.addEventListener('DOMContentLoaded', () => {
       },
       () => {
         saveBtn.disabled = false;
-        saveStatus.textContent = '✅ บันทึกการตั้งค่าเรียบร้อยแล้ว!';
+        saveStatus.textContent = t('saveSuccess');
         setTimeout(() => {
           saveStatus.textContent = '';
         }, 3000);
       }
     );
+  });
+
+  // Listen for storage changes from other pages (e.g. popup)
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area === 'sync' && changes.uiLang && changes.uiLang.newValue !== currentLang) {
+      applyLanguage(changes.uiLang.newValue);
+    }
   });
 });

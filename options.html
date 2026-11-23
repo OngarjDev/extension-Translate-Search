@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ตั้งค่า Translate & AI Agent Search</title>
+  <title data-i18n="optionsPageTitle">ตั้งค่า Translate & AI Agent Search</title>
   <link rel="stylesheet" href="options.css">
 </head>
 <body>
@@ -13,9 +13,17 @@
       <div class="logo-area">
         <img src="icons/icon48.png" alt="Logo" class="logo-img">
         <div>
-          <h1>Translate & AI Agent Search</h1>
-          <p class="subtitle">การตั้งค่าส่วนขยาย Google Chrome</p>
+          <h1 data-i18n="optionsHeaderTitle">Translate & AI Agent Search</h1>
+          <p class="subtitle" data-i18n="optionsHeaderSubtitle">การตั้งค่าส่วนขยาย Google Chrome</p>
         </div>
+      </div>
+
+      <!-- Language Switcher at Top Right (Thai & English only) -->
+      <div class="lang-switcher">
+        <select id="uiLangSelect" class="lang-select" title="Change Language / เปลี่ยนภาษา">
+          <option value="th">🇹🇭 ไทย</option>
+          <option value="en">🇺🇸 English</option>
+        </select>
       </div>
     </header>
 
@@ -25,34 +33,34 @@
       <section class="card">
         <div class="card-title">
           <span class="icon">✨</span>
-          <h2>ตั้งค่า AI Agent (Google Gemini)</h2>
+          <h2 data-i18n="sectionAiTitle">ตั้งค่า AI Agent (Google Gemini)</h2>
         </div>
-        <p class="card-desc">
+        <p class="card-desc" data-i18n="sectionAiDesc">
           ใช้สำหรับฟีเจอร์สำรวจความหมายเชิงลึกเมื่อคุมคำศัพท์แล้วกดปุ่ม <kbd>Enter</kbd>
         </p>
 
         <div class="form-group">
-          <label for="geminiApiKey">Google Gemini API Key</label>
+          <label for="geminiApiKey" data-i18n="apiKeyLabel">Google Gemini API Key</label>
           <div class="input-with-button">
-            <input type="password" id="geminiApiKey" placeholder="วาง API Key ที่นี่ (ขึ้นต้นด้วย AIzaSy...)" autocomplete="off">
-            <button type="button" id="toggleKeyBtn" class="btn btn-secondary" title="แสดง/ซ่อนคีย์">👁️</button>
-            <button type="button" id="testKeyBtn" class="btn btn-secondary">⚡ ทดสอบเชื่อมต่อ</button>
+            <input type="password" id="geminiApiKey" placeholder="วาง API Key ที่นี่ (ขึ้นต้นด้วย AIzaSy...)" data-i18n-placeholder="apiKeyPlaceholder" autocomplete="off">
+            <button type="button" id="toggleKeyBtn" class="btn btn-secondary" title="แสดง/ซ่อนคีย์" data-i18n-title="btnToggleKeyTitle">👁️</button>
+            <button type="button" id="testKeyBtn" class="btn btn-secondary" data-i18n="btnTestKey">⚡ ทดสอบเชื่อมต่อ</button>
           </div>
           <span class="helper-text">
-            ยังไม่มี API Key? สามารถขอรับฟรีได้ที่
-            <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">Google AI Studio ↗</a>
+            <span data-i18n="apiKeyHelperPrefix">ยังไม่มี API Key? สามารถขอรับฟรีได้ที่ </span>
+            <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener" data-i18n="apiKeyHelperLink">Google AI Studio ↗</a>
           </span>
           <div id="testResult" class="test-result"></div>
         </div>
 
         <div class="form-group">
-          <label for="geminiModel">โมเดล AI (Gemini Model)</label>
+          <label for="geminiModel" data-i18n="modelLabelOptions">โมเดล AI (Gemini Model)</label>
           <select id="geminiModel">
-            <option value="gemini-1.5-flash">Gemini 1.5 Flash (แนะนำ - รวดเร็ว ตอบสนองไว)</option>
-            <option value="gemini-2.0-flash">Gemini 2.0 Flash (โมเดลเวอร์ชันใหม่ล่าสุด)</option>
-            <option value="gemini-1.5-pro">Gemini 1.5 Pro (วิเคราะห์ลึก เหมาะกับการอ่านบทความยากๆ)</option>
+            <option value="gemini-1.5-flash" data-i18n="modelOptFlash">Gemini 1.5 Flash (แนะนำ - รวดเร็ว ตอบสนองไว)</option>
+            <option value="gemini-2.0-flash" data-i18n="modelOptFlash2">Gemini 2.0 Flash (โมเดลเวอร์ชันใหม่ล่าสุด)</option>
+            <option value="gemini-1.5-pro" data-i18n="modelOptPro">Gemini 1.5 Pro (วิเคราะห์ลึก เหมาะกับการอ่านบทความยากๆ)</option>
           </select>
-          <span class="helper-text" id="modelsInfoText">
+          <span class="helper-text" id="modelsInfoText" data-i18n="modelsInfoHelper">
             กดปุ่ม <strong>"⚡ ทดสอบเชื่อมต่อ"</strong> ด้านบนเพื่อดึงรายชื่อโมเดลทั้งหมดที่ API Key ของคุณใช้งานได้
           </span>
           <div id="modelsBadgesContainer" class="model-badges"></div>
@@ -63,61 +71,55 @@
       <section class="card">
         <div class="card-title">
           <span class="icon">🎯</span>
-          <h2>โหมดการวิเคราะห์ของ AI (Context Structure Mode)</h2>
+          <h2 data-i18n="sectionPromptTitle">โหมดการวิเคราะห์ของ AI (Context Structure Mode)</h2>
         </div>
-        <p class="card-desc">
+        <p class="card-desc" data-i18n="sectionPromptDesc">
           เลือกรูปแบบที่ต้องการให้ Gemini ตอบเมื่อกด Enter เพื่อสำรวจคำศัพท์
         </p>
 
         <div class="form-group">
-          <label for="promptMode">เลือกโหมดการทำงาน</label>
+          <label for="promptMode" data-i18n="promptModeSelectLabel">เลือกโหมดการทำงาน</label>
           <select id="promptMode">
-            <option value="learner">🎓 สำหรับผู้เรียนภาษา (วิเคราะห์รูปประโยค, หน้าที่ของคำ, คำศัพท์สำคัญ)</option>
-            <option value="researcher">🔬 สำหรับนักวิจัย (เจาะลึกนิยามเชิงลึก, หลักการทำงาน, ขั้นตอน, สาขาที่พบบ่อย)</option>
-            <option value="custom">⚙️ กำหนดโครงสร้าง Prompt เอง (Custom Prompt)</option>
+            <option value="learner" data-i18n="promptModeLearner">🎓 สำหรับผู้เรียนภาษา (วิเคราะห์รูปประโยค, หน้าที่ของคำ, คำศัพท์สำคัญ)</option>
+            <option value="researcher" data-i18n="promptModeResearcher">🔬 สำหรับนักวิจัย (เจาะลึกนิยามเชิงลึก, หลักการทำงาน, ขั้นตอน, สาขาที่พบบ่อย)</option>
+            <option value="custom" data-i18n="promptModeCustom">⚙️ กำหนดโครงสร้าง Prompt เอง (Custom Prompt)</option>
           </select>
         </div>
 
         <div id="customPromptContainer" class="custom-prompt-container" style="display: none;">
           <div class="prompt-header-row">
-            <label for="customPrompt">เทมเพลต Prompt ที่กำหนดเอง</label>
+            <label for="customPrompt" data-i18n="customPromptLabel">เทมเพลต Prompt ที่กำหนดเอง</label>
             <div class="template-btns">
-              <button type="button" id="loadLearnerTemplateBtn" class="btn btn-xs">📋 ใช้แบบผู้เรียนภาษา</button>
-              <button type="button" id="loadResearcherTemplateBtn" class="btn btn-xs">📋 ใช้แบบนักวิจัย</button>
+              <button type="button" id="loadLearnerTemplateBtn" class="btn btn-xs" data-i18n="btnLoadLearnerTemplate">📋 ใช้แบบผู้เรียนภาษา</button>
+              <button type="button" id="loadResearcherTemplateBtn" class="btn btn-xs" data-i18n="btnLoadResearcherTemplate">📋 ใช้แบบนักวิจัย</button>
             </div>
           </div>
-          <textarea id="customPrompt" rows="12" placeholder="พิมพ์ Prompt ที่คุณต้องการ..."></textarea>
+          <textarea id="customPrompt" rows="12" placeholder="พิมพ์ Prompt ที่คุณต้องการ..." data-i18n-placeholder="customPromptPlaceholder"></textarea>
           <div class="helper-box">
-            <strong>💡 ตัวแปรที่ระบบจะแทนที่ให้อัตโนมัติ:</strong><br>
-            • <code>{text}</code> แทนคำหรือข้อความที่ผู้ใช้เลือก<br>
-            • <code>{context}</code> แทนประโยคหรือข้อความแวดล้อมรอบข้างที่ตรวจพบบนหน้าเว็บ<br>
-            • <code>{targetLang}</code> แทนภาษาเป้าหมาย<br>
-            • ใส่ <code>[[คำศัพท์]]</code> ในคำแนะนำเพื่อให้ AI ไฮไลต์คำศัพท์เป็นปุ่มสีน้ำเงินที่สามารถคลิกสำรวจต่อได้ทันที
+            <strong data-i18n="customPromptHelperTitle">💡 ตัวแปรที่ระบบจะแทนที่ให้อัตโนมัติ:</strong><br>
+            <span data-i18n="customPromptVarText">• <code>{text}</code> แทนคำหรือข้อความที่ผู้ใช้เลือก</span><br>
+            <span data-i18n="customPromptVarContext">• <code>{context}</code> แทนประโยคหรือข้อความแวดล้อมรอบข้างที่ตรวจพบบนหน้าเว็บ</span><br>
+            <span data-i18n="customPromptVarTargetLang">• <code>{targetLang}</code> แทนภาษาเป้าหมาย</span><br>
+            <span data-i18n="customPromptVarHighlight">• ใส่ <code>[[คำศัพท์]]</code> ในคำแนะนำเพื่อให้ AI ไฮไลต์คำศัพท์เป็นปุ่มสีน้ำเงินที่สามารถคลิกสำรวจต่อได้ทันที</span>
           </div>
         </div>
       </section>
 
-      <!-- Section 2: Translation Settings -->
+      <!-- Section 2: Translation Settings (Thai & English Only) -->
       <section class="card">
         <div class="card-title">
           <span class="icon">🌐</span>
-          <h2>การแปลภาษา (Google Translate)</h2>
+          <h2 data-i18n="sectionTransTitle">การแปลภาษา (Google Translate)</h2>
         </div>
-        <p class="card-desc">
+        <p class="card-desc" data-i18n="sectionTransDesc">
           แปลภาษาทันทีโดยอัตโนมัติเมื่อคุมคำศัพท์
         </p>
 
         <div class="form-group">
-          <label for="targetLang">ภาษาเป้าหมาย (Target Language)</label>
+          <label for="targetLang" data-i18n="targetLangLabel">ภาษาเป้าหมาย (Target Language)</label>
           <select id="targetLang">
-            <option value="th">ภาษาไทย (Thai)</option>
-            <option value="en">English (อังกฤษ)</option>
-            <option value="ja">日本語 (ญี่ปุ่น)</option>
-            <option value="zh-CN">简体中文 (จีนตัวย่อ)</option>
-            <option value="ko">한국어 (เกาหลี)</option>
-            <option value="es">Español (สเปน)</option>
-            <option value="fr">Français (ฝรั่งเศส)</option>
-            <option value="de">Deutsch (เยอรมัน)</option>
+            <option value="th" data-i18n="targetLangTh">ภาษาไทย (Thai)</option>
+            <option value="en" data-i18n="targetLangEn">English (อังกฤษ)</option>
           </select>
         </div>
       </section>
@@ -126,16 +128,16 @@
       <section class="card">
         <div class="card-title">
           <span class="icon">🚫</span>
-          <h2>ปิดการทำงานบนบางเว็บไซต์ (Blocklist)</h2>
+          <h2 data-i18n="sectionBlocklistTitle">ปิดการทำงานบนบางเว็บไซต์ (Blocklist)</h2>
         </div>
-        <p class="card-desc">
+        <p class="card-desc" data-i18n="sectionBlocklistDesc">
           ระบุชื่อโดเมนเว็บไซต์ที่ไม่ต้องการให้ Extension แสดง Pop-up (พิมพ์บรรทัดละ 1 เว็บไซต์)
         </p>
 
         <div class="form-group">
-          <label for="blocklist">รายชื่อเว็บไซต์ที่ไม่ต้องการให้ทำงาน</label>
-          <textarea id="blocklist" rows="5" placeholder="ตัวอย่าง:&#10;mail.google.com&#10;docs.google.com&#10;youtube.com"></textarea>
-          <span class="helper-text">
+          <label for="blocklist" data-i18n="blocklistLabel">รายชื่อเว็บไซต์ที่ไม่ต้องการให้ทำงาน</label>
+          <textarea id="blocklist" rows="5" placeholder="ตัวอย่าง:&#10;mail.google.com&#10;docs.google.com&#10;youtube.com" data-i18n-placeholder="blocklistPlaceholder"></textarea>
+          <span class="helper-text" data-i18n="blocklistHelper">
             ระบบจะปิดการทำงานครอบคลุมทั้งโดเมนและ subdomain ของเว็บไซต์นั้นๆ
           </span>
         </div>
@@ -143,12 +145,29 @@
 
       <!-- Save Area -->
       <div class="action-bar">
-        <button type="button" id="saveBtn" class="btn btn-primary">💾 บันทึกการตั้งค่า</button>
+        <button type="button" id="saveBtn" class="btn btn-primary" data-i18n="btnSave">💾 บันทึกการตั้งค่า</button>
         <span id="saveStatus" class="save-status"></span>
       </div>
+
+      <!-- Donate Section -->
+      <section class="card donate-card-options">
+        <div class="donate-inner">
+          <div class="donate-info">
+            <span class="donate-big-icon">☕</span>
+            <div>
+              <h3 data-i18n="sectionDonateTitle">สนับสนุนผู้พัฒนา (Support Developer)</h3>
+              <p data-i18n="donateDesc">หากส่วนขยายนี้มีประโยชน์กับการเรียนรู้หรือการวิจัยของคุณ สามารถเลี้ยงกาแฟเป็นกำลังใจในการพัฒนาฟีเจอร์ใหม่ๆ ได้ที่ Ko-fi ครับ</p>
+            </div>
+          </div>
+          <a href="https://ko-fi.com/radomideas" target="_blank" rel="noopener" class="donate-kofi-btn">
+            <span data-i18n="btnDonateKofi">❤️ เลี้ยงกาแฟผ่าน Ko-fi</span>
+          </a>
+        </div>
+      </section>
     </main>
   </div>
 
+  <script src="i18n.js"></script>
   <script src="options.js"></script>
 </body>
 </html>

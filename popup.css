@@ -11,6 +11,8 @@
   --success: #16a34a;
   --warning: #d97706;
   --danger: #dc2626;
+  --kofi: #ff5e5b;
+  --kofi-hover: #e04b48;
 }
 
 * {
@@ -21,7 +23,7 @@
 }
 
 body {
-  width: 330px;
+  width: 340px;
   background-color: var(--bg);
   color: var(--text);
   font-size: 13px;
@@ -34,6 +36,9 @@ body {
 
 /* Header */
 .popup-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   margin-bottom: 12px;
 }
 
@@ -64,6 +69,36 @@ body {
   padding: 1px 6px;
   border-radius: 4px;
   margin-top: 2px;
+}
+
+/* Language Switcher at Top Right */
+.lang-switcher {
+  display: flex;
+  align-items: center;
+}
+
+.lang-select {
+  padding: 3px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background-color: #f8fafc;
+  color: var(--text);
+  outline: none;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.lang-select:hover {
+  border-color: var(--primary);
+  background-color: #ffffff;
+}
+
+.lang-select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.18);
+  background-color: #ffffff;
 }
 
 .badge-active {
@@ -148,6 +183,69 @@ input:checked + .slider {
 
 input:checked + .slider:before {
   transform: translateX(18px);
+}
+
+/* Quick Config Card (Dropdowns for Mode & Model) */
+.config-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+.config-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.config-icon {
+  font-size: 13px;
+}
+
+.config-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.config-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.config-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.config-label {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.form-select {
+  width: 100%;
+  padding: 5px 8px;
+  font-size: 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background-color: #f8fafc;
+  color: var(--text);
+  outline: none;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+
+.form-select:focus {
+  border-color: var(--primary);
+  background-color: #fff;
 }
 
 /* Site Status Card */
@@ -258,7 +356,7 @@ input:checked + .slider:before {
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 10px 12px;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
 }
 
@@ -270,42 +368,16 @@ input:checked + .slider:before {
 }
 
 .quota-icon {
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .quota-title {
   font-weight: 600;
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--text);
 }
 
-.quota-meta {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 10px;
-  font-size: 11px;
-  background: #f8fafc;
-  padding: 5px 8px;
-  border-radius: 6px;
-}
-
-.meta-item {
-  display: flex;
-  flex-direction: column;
-}
-
-.meta-label {
-  color: var(--text-muted);
-  font-size: 9.5px;
-}
-
-.meta-value {
-  font-weight: 600;
-  color: var(--primary);
-  font-family: monospace;
-}
-
-/* Progress Bar / หลอดพลัง */
+/* Progress Bar / หลอดพลังหลัก */
 .progress-section {
   background: #f8fafc;
   border: 1px solid #f1f5f9;
@@ -321,13 +393,13 @@ input:checked + .slider:before {
 }
 
 .progress-label {
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 600;
   color: #334155;
 }
 
 .progress-value {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--primary);
   font-family: monospace;
@@ -335,22 +407,18 @@ input:checked + .slider:before {
 
 .progress-bar-bg {
   width: 100%;
-  height: 9px;
+  height: 10px;
   background-color: #e2e8f0;
-  border-radius: 9px;
+  border-radius: 10px;
   overflow: hidden;
   position: relative;
 }
 
 .progress-bar-fill {
   height: 100%;
-  border-radius: 9px;
-  background: linear-gradient(90deg, #3b82f6, #6366f1);
-  transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.progress-bar-fill.progress-bar-requests {
+  border-radius: 10px;
   background: linear-gradient(90deg, #10b981, #06b6d4);
+  transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .progress-bar-fill.warning {
@@ -365,7 +433,7 @@ input:checked + .slider:before {
   display: flex;
   justify-content: space-between;
   margin-top: 5px;
-  font-size: 10px;
+  font-size: 10.5px;
   color: var(--text-muted);
   font-family: monospace;
 }
@@ -385,9 +453,8 @@ input:checked + .slider:before {
   align-items: center;
   margin-top: 8px;
   font-size: 11px;
-  padding-top: 6px;
-  border-top: 1px dashed var(--border);
   color: #64748b;
+  padding: 4px 2px 0 2px;
 }
 
 .last-token-value {
@@ -406,10 +473,12 @@ input:checked + .slider:before {
   font-weight: 500;
 }
 
-/* Footer Actions */
+/* Footer Actions with Support Button at the Very Bottom */
 .popup-footer {
   display: flex;
-  gap: 8px;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 2px;
 }
 
 .btn {
@@ -418,7 +487,7 @@ input:checked + .slider:before {
   align-items: center;
   justify-content: center;
   padding: 8px 12px;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 600;
   border-radius: 8px;
   cursor: pointer;
@@ -435,4 +504,17 @@ input:checked + .slider:before {
 .btn-settings:hover {
   background: #e2e8f0;
   color: #0f172a;
+}
+
+.btn-donate {
+  background: #ff5e5b;
+  color: #ffffff;
+  text-decoration: none;
+  border: none;
+  box-shadow: 0 1px 3px rgba(255, 94, 91, 0.25);
+}
+
+.btn-donate:hover {
+  background: #e04b48;
+  color: #ffffff;
 }

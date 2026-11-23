@@ -1,5 +1,11 @@
 // background.js - Service Worker for Translate & AI Agent Search
 
+// Target language display names for Thai & English
+const TARGET_LANG_MAP = {
+  th: 'ภาษาไทย (Thai)',
+  en: 'English'
+};
+
 // Preset Prompts for different Context Structures
 const PROMPTS = {
   learner: `คุณคือ AI ผู้ช่วยเชี่ยวชาญด้านภาษาสำหรับผู้เรียน (Language Learning Assistant)
@@ -69,6 +75,7 @@ const PROMPTS = {
 const DEFAULT_SETTINGS = {
   geminiApiKey: '',
   targetLang: 'th',
+  uiLang: 'th',
   geminiModel: 'gemini-1.5-flash',
   blocklist: '',
   promptMode: 'learner', // 'learner' | 'researcher' | 'custom'
@@ -187,23 +194,102 @@ async function handleGeminiExplore(text, contextSentence = '', targetLang = 'th'
   const rawModel = settings.geminiModel || 'gemini-1.5-flash';
   const cleanModel = rawModel.replace(/^models\//, '');
   const cleanText = text.trim();
-
-  // Select prompt template based on promptMode setting
+  const effectiveLang = targetLang || settings.targetLang || 'th';
   const promptMode = settings.promptMode || 'learner';
-  let template = PROMPTS[promptMode] || PROMPTS.learner;
 
-  if (promptMode === 'custom' && settings.customPrompt && settings.customPrompt.trim()) {
-    template = settings.customPrompt.trim();
+  let prompt = '';
+
+  if (effectiveLang === 'th') {
+    // 100% UNTOUCHED Thai Baseline Prompt Structure
+    let template = PROMPTS[promptMode] || PROMPTS.learner;
+    if (promptMode === 'custom' && settings.customPrompt && settings.customPrompt.trim()) {
+      template = settings.customPrompt.trim();
+    }
+    const contextPart = contextSentence && contextSentence.trim()
+      ? `บริบทประโยคที่พบ: "${contextSentence.trim()}"`
+      : 'บริบทประโยคที่พบ: (ไม่พบบริบทแวดล้อมรอบข้าง)';
+
+    prompt = template
+      .replace(/\{text\}/g, cleanText)
+      .replace(/\{context\}/g, contextPart)
+      .replace(/\{targetLang\}/g, 'th');
+  } else {
+    // Multi-Language Target Prompt Generation (Pure target language output, zero Thai leak)
+    const langName = TARGET_LANG_MAP[effectiveLang] || effectiveLang;
+
+    if (promptMode === 'researcher') {
+      const contextPart = contextSentence && contextSentence.trim()
+        ? `Academic Sentence Context: "${contextSentence.trim()}"`
+        : 'Academic Sentence Context: (No surrounding sentence context)';
+
+      prompt = `You are an expert Academic Research Assistant.
+Analyze and explain the following term, phrase, or concept in depth for a Researcher:
+
+Selected term/concept: "${cleanText}"
+${contextPart}
+Target Output Language: ${langName}
+
+CRITICAL RULES:
+- The entire output MUST be written strictly in ${langName}.
+- DO NOT use any Thai language or Thai characters anywhere in the response.
+- DO NOT output any greetings, introductory remarks, or concluding filler. Start directly with item 1.
+- Do not leave empty lines; use "---" dividers to separate sections.
+- Use normal/regular font weight for standard descriptions.
+- When you mention specialized technical terms or advanced academic concepts in the explanation, wrap each in double brackets [[term]], e.g. [[methodology]], [[heterogeneity]], so the reader can click to explore it.
+
+ANALYSIS STRUCTURE (Translate all section titles naturally into ${langName}):
+1. 🔬 **In-Depth Definition & Mechanics**: Academic definition, underlying theory, and operational mechanisms or processes.
+---
+2. 🔍 **Academic Context Analysis**: Analyze the sentence structure and relationship between the selected term and its surrounding academic context.
+---
+3. 📚 **Common Research Fields**: Strictly list only 2-3 primary research fields (e.g. AI, Biomedical) with brief operational context.
+---
+4. 📝 **Research Application Example**: 1 academic sentence or case study example, followed by its natural translation in ${langName}.`;
+
+    } else if (promptMode === 'custom' && settings.customPrompt && settings.customPrompt.trim()) {
+      const contextPart = contextSentence && contextSentence.trim()
+        ? `Context: "${contextSentence.trim()}"`
+        : 'Context: (No surrounding context)';
+
+      prompt = settings.customPrompt.trim()
+        .replace(/\{text\}/g, cleanText)
+        .replace(/\{context\}/g, contextPart)
+        .replace(/\{targetLang\}/g, effectiveLang);
+
+      prompt += `\n\n[CRITICAL TARGET LANGUAGE DIRECTIVE]:
+Generate the entire response strictly in ${langName}. DO NOT use Thai. Translate all titles and explanations into ${langName}. Keep '---' dividers and [[term]] brackets.`;
+
+    } else {
+      // Default: learner mode
+      const contextPart = contextSentence && contextSentence.trim()
+        ? `Surrounding Sentence Context: "${contextSentence.trim()}"`
+        : 'Surrounding Sentence Context: (No surrounding sentence context)';
+
+      prompt = `You are an expert AI Language Learning Assistant.
+Analyze the following selected word or phrase in depth for a language learner:
+
+Selected word/phrase: "${cleanText}"
+${contextPart}
+Target Output Language: ${langName}
+
+CRITICAL RULES:
+- The entire output MUST be written strictly in ${langName}.
+- DO NOT use any Thai language or Thai characters anywhere in the response.
+- DO NOT output any greetings, introductory pleasantries, or concluding remarks. Start directly with item 1.
+- Do not leave empty lines; use "---" dividers to separate sections.
+- Use normal/regular font weight for standard descriptions.
+- When you mention advanced, uncommon, or academic vocabulary in the explanation, wrap each term in double brackets [[term]], e.g. [[ubiquitous]], [[consequence]], so the reader can click to explore it.
+
+ANALYSIS STRUCTURE (Translate all section titles naturally into ${langName}):
+1. 📌 **Part of Speech & Contextual Meaning**: State the part of speech and primary meaning fitting this specific context.
+---
+2. 🔍 **Sentence & Context Analysis**: Analyze how the surrounding sentence connects to and clarifies the meaning of the selected word.
+---
+3. 💡 **Nuances & Key Vocabulary**: Explain nuances, collocations, or common idioms (remember to wrap key/advanced vocabulary in [[...]]).
+---
+4. 📝 **Real Example Sentence**: 1 practical everyday example sentence, followed by its natural translation in ${langName}.`;
+    }
   }
-
-  const contextPart = contextSentence && contextSentence.trim()
-    ? `บริบทประโยคที่พบ: "${contextSentence.trim()}"`
-    : 'บริบทประโยคที่พบ: (ไม่พบบริบทแวดล้อมรอบข้าง)';
-
-  const prompt = template
-    .replace(/\{text\}/g, cleanText)
-    .replace(/\{context\}/g, contextPart)
-    .replace(/\{targetLang\}/g, targetLang || 'th');
 
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cleanModel)}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
@@ -313,7 +399,13 @@ async function handleGeminiSubTermExplore(term, parentWord = '', contextSentence
   const cleanModel = rawModel.replace(/^models\//, '');
   const cleanTerm = term.trim();
 
-  const prompt = `คุณคือ AI ผู้ช่วยอธิบายคำศัพท์ในบริบท (In-Context Word Clarifier)
+  const effectiveLang = targetLang || settings.targetLang || 'th';
+
+  let prompt = '';
+
+  if (effectiveLang === 'th') {
+    // 100% UNTOUCHED Thai Baseline Prompt
+    prompt = `คุณคือ AI ผู้ช่วยอธิบายคำศัพท์ในบริบท (In-Context Word Clarifier)
 กรุณาอธิบายคำศัพท์ต่อไปนี้ให้ "กระชับ สั้น ตรงประเด็น และเข้าใจง่ายที่สุด" เพื่อให้ผู้อ่านเข้าใจความหมายของคำนี้ในประโยคเดิมที่กำลังอ่าน:
 
 คำศัพท์ที่ต้องการให้อธิบาย: "${cleanTerm}"
@@ -331,6 +423,28 @@ ${contextSentence ? `ประโยคเดิมที่พบ: "${contextSe
 • **ความหมายในบริบทนี้**: [คำอธิบายสั้นๆ เข้าใจง่าย]
 • **บทบาทในประโยคเดิม**: [อธิบายสั้นๆ ว่าคำนี้สัมพันธ์กับประโยคเดิมอย่างไร]
 • **คำเทียบเคียงที่เข้าใจง่าย (Synonym)**: [คำง่ายๆ 1-2 คำ]`;
+  } else {
+    // Pure Target Language Prompt (Zero Thai leak)
+    const langName = TARGET_LANG_MAP[effectiveLang] || effectiveLang;
+    prompt = `You are an AI In-Context Word Clarifier.
+Explain the following term concisely, directly, and clearly so the reader understands its meaning within the original sentence:
+
+Term to explain: "${cleanTerm}"
+${parentWord ? `Original Main Word Analyzed: "${parentWord.trim()}"` : ''}
+${contextSentence ? `Original Sentence Context: "${contextSentence.trim()}"` : ''}
+Target Output Language: ${langName}
+
+CRITICAL REQUIREMENTS:
+- Output strictly in ${langName}. DO NOT use any Thai language or Thai characters.
+- No greetings or introductory filler. Start directly with the bullet points.
+- Ultra-concise, within 3-4 lines total.
+- Use normal/regular font weight.
+
+RESPONSE STRUCTURE (Translate all headings into ${langName}):
+• **Meaning in this context**: [Short, clear explanation in ${langName}]
+• **Role in original sentence**: [Briefly explain how this word connects to the original sentence context in ${langName}]
+• **Easy Synonyms**: [1-2 simple equivalent words in ${langName}]`;
+  }
 
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cleanModel)}:generateContent?key=${encodeURIComponent(apiKey)}`;
 

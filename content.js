@@ -11,10 +11,18 @@
   let config = {
     geminiApiKey: '',
     targetLang: 'th',
+    uiLang: 'th',
     geminiModel: 'gemini-1.5-flash',
     blocklist: '',
     extensionEnabled: true
   };
+
+  function t(key, params) {
+    if (window.TS_I18N && typeof window.TS_I18N.t === 'function') {
+      return window.TS_I18N.t(key, config.uiLang || 'th', params);
+    }
+    return key;
+  }
 
   let isPageBlocked = false;
   let activeSelectionText = '';
@@ -623,13 +631,13 @@
     popup.innerHTML = `
       <div class="ts-header">
         <div class="ts-header-left">
-          <span class="ts-brand-badge">🌐 Google Translate</span>
+          <span class="ts-brand-badge">${escapeHtml(t('inpageGoogleTranslate'))}</span>
         </div>
       </div>
       <div class="ts-body">
         <div class="ts-original-row">
           <span class="ts-original-text">${escapeHtml(text)}</span>
-          <button class="ts-audio-btn" title="ฟังการออกเสียง">🔊</button>
+          <button class="ts-audio-btn" title="${escapeHtml(t('inpageListen'))}">🔊</button>
         </div>
         <div class="ts-translation-container">
           <div class="ts-skeleton" style="width: 75%"></div>
@@ -638,8 +646,8 @@
         <div class="ts-ai-container"></div>
       </div>
       <div class="ts-footer-hint">
-        <span>สำรวจเชิงลึกด้วย AI</span>
-        <span class="ts-enter-key">กด Enter ↵</span>
+        <span>${escapeHtml(t('inpageDeepExplore'))}</span>
+        <span class="ts-enter-key">${escapeHtml(t('inpagePressEnter'))}</span>
       </div>
     `;
 
@@ -680,13 +688,13 @@
           }
 
           transContainer.innerHTML = `
-            <div class="ts-translation">${escapeHtml(res.translation || 'ไม่พบคำแปล')}</div>
+            <div class="ts-translation">${escapeHtml(res.translation || t('inpageNoTrans'))}</div>
             ${dictHtml}
           `;
         } else {
           transContainer.innerHTML = `
             <div style="color: #ef4444; font-size: 13px; margin-top: 4px;">
-              เกิดข้อผิดพลาดในการแปล: ${escapeHtml(response?.error || 'เชื่อมต่อไม่ได้')}
+              ${escapeHtml(t('inpageTransError'))}${escapeHtml(response?.error || '')}
             </div>
           `;
         }
@@ -711,7 +719,7 @@
     if (footerHint) {
       footerHint.innerHTML = `
         <span style="color: #4f46e5; font-weight: 600;">✨ Gemini AI Agent</span>
-        <span style="font-size: 11px;">กำลังสำรวจความหมาย...</span>
+        <span style="font-size: 11px;">${escapeHtml(t('inpageAiExploring'))}</span>
       `;
     }
 
@@ -719,7 +727,7 @@
       <div class="ts-ai-divider"></div>
       <div class="ts-spinner-row">
         <div class="ts-spinner"></div>
-        <span>AI กำลังวิเคราะห์บริบทและความหมาย...</span>
+        <span>${escapeHtml(t('inpageAiAnalyzing'))}</span>
       </div>
       <div class="ts-skeleton" style="width: 90%;"></div>
       <div class="ts-skeleton" style="width: 80%;"></div>
@@ -751,7 +759,7 @@
           if (footerHint) {
             footerHint.innerHTML = `
               <span style="color: #4f46e5; font-weight: 600;">✨ Gemini AI</span>
-              <span style="color: #94a3b8; font-size: 11px;">กด Esc เพื่อปิด</span>
+              <span style="color: #94a3b8; font-size: 11px;">${escapeHtml(t('inpagePressEsc'))}</span>
             `;
           }
         } else {
@@ -760,9 +768,9 @@
             aiContainer.innerHTML = `
               <div class="ts-ai-divider"></div>
               <div class="ts-alert">
-                🔑 <strong>ยังไม่ได้ตั้งค่า Gemini API Key</strong><br>
-                กรุณาใส่ API Key ในหน้าตั้งค่าเพื่อเปิดใช้งานฟีเจอร์ AI Agent<br>
-                <span class="ts-alert-link" id="ts-open-options">คลิกที่นี่เพื่อเปิดหน้า Options</span>
+                🔑 <strong>${escapeHtml(t('inpageMissingKeyTitle'))}</strong><br>
+                ${escapeHtml(t('inpageMissingKeyDesc'))}<br>
+                <span class="ts-alert-link" id="ts-open-options">${escapeHtml(t('inpageOpenOptions'))}</span>
               </div>
             `;
             const optBtn = aiContainer.querySelector('#ts-open-options');
@@ -900,13 +908,13 @@
 
     sidePopup.innerHTML = `
       <div class="ts-side-header">
-        <div class="ts-side-badge">💡 อธิบายในบริบทเดิม</div>
-        <button class="ts-side-close" title="ปิดหน้าต่างนี้ (Esc)">✕</button>
+        <div class="ts-side-badge">${escapeHtml(t('inpageSideBadge'))}</div>
+        <button class="ts-side-close" title="${escapeHtml(t('inpageSideClose'))}">✕</button>
       </div>
       <div class="ts-side-body">
         <div class="ts-side-term-row">
           <span class="ts-side-term-name">${escapeHtml(cleanWord)}</span>
-          <button class="ts-audio-btn ts-side-audio" title="ฟังการออกเสียง">🔊</button>
+          <button class="ts-audio-btn ts-side-audio" title="${escapeHtml(t('inpageListen'))}">🔊</button>
         </div>
         <div class="ts-side-translation">
           <div class="ts-skeleton" style="width: 50%; height: 12px;"></div>
@@ -914,7 +922,7 @@
         <div class="ts-side-ai-container">
           <div class="ts-spinner-row" style="font-size: 11.5px; padding: 4px 0;">
             <div class="ts-spinner" style="width: 13px; height: 13px;"></div>
-            <span>AI กำลังวิเคราะห์บทบาทในประโยค...</span>
+            <span>${escapeHtml(t('inpageSideAnalyzing'))}</span>
           </div>
           <div class="ts-skeleton" style="width: 90%;"></div>
           <div class="ts-skeleton" style="width: 75%;"></div>
@@ -944,7 +952,7 @@
         const transEl = sidePopup.querySelector('.ts-side-translation');
         if (transEl) {
           if (response && response.success && response.data) {
-            transEl.textContent = `แปล: ${response.data.translation || cleanWord}`;
+            transEl.textContent = `${t('inpageTransPrefix')}${response.data.translation || cleanWord}`;
           } else {
             transEl.textContent = '';
           }

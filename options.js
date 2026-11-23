@@ -1,9 +1,12 @@
-// options.js - Settings logic with dynamic Gemini models discovery, prompt templates & i18n support
+// options.js - Settings logic with dynamic Gemini models discovery, prompt templates, AES-GCM encryption & i18n support
 
 document.addEventListener('DOMContentLoaded', () => {
   const uiLangSelect = document.getElementById('uiLangSelect');
   const geminiApiKeyInput = document.getElementById('geminiApiKey');
-  const toggleKeyBtn = document.getElementById('toggleKeyBtn');
+  const keyStatusBadgeContainer = document.getElementById('keyStatusBadgeContainer');
+  const changeKeyBtn = document.getElementById('changeKeyBtn');
+  const clearKeyBtn = document.getElementById('clearKeyBtn');
+  const keyConfiguredHint = document.getElementById('keyConfiguredHint');
   const testKeyBtn = document.getElementById('testKeyBtn');
   const testResult = document.getElementById('testResult');
   const geminiModelSelect = document.getElementById('geminiModel');
@@ -25,6 +28,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let currentLang = 'th';
   let currentCachedModels = [];
+  let storedEncryptedKey = '';
+  let hasStoredKey = false;
 
   const TEMPLATES = {
     th: {
@@ -143,6 +148,27 @@ ANALYSIS STRUCTURE:
     if (currentCachedModels.length > 0 && modelsInfoText) {
       modelsInfoText.innerHTML = t('modelsDiscoveredInfo', { count: currentCachedModels.length });
     }
+
+    updateKeyStatusUI();
+  }
+
+  function updateKeyStatusUI() {
+    if (hasStoredKey) {
+      geminiApiKeyInput.value = '';
+      geminiApiKeyInput.placeholder = t('apiKeyPlaceholderConfigured');
+      geminiApiKeyInput.disabled = true;
+      if (keyStatusBadgeContainer) keyStatusBadgeContainer.style.display = 'inline-flex';
+      if (changeKeyBtn) changeKeyBtn.style.display = 'inline-block';
+      if (clearKeyBtn) clearKeyBtn.style.display = 'inline-block';
+      if (keyConfiguredHint) keyConfiguredHint.style.display = 'block';
+    } else {
+      geminiApiKeyInput.placeholder = t('apiKeyPlaceholderEmpty');
+      geminiApiKeyInput.disabled = false;
+      if (keyStatusBadgeContainer) keyStatusBadgeContainer.style.display = 'none';
+      if (changeKeyBtn) changeKeyBtn.style.display = 'none';
+      if (clearKeyBtn) clearKeyBtn.style.display = 'none';
+      if (keyConfiguredHint) keyConfiguredHint.style.display = 'none';
+    }
   }
 
   if (uiLangSelect) {
@@ -150,6 +176,31 @@ ANALYSIS STRUCTURE:
       const selectedLang = uiLangSelect.value;
       chrome.storage.sync.set({ uiLang: selectedLang }, () => {
         applyLanguage(selectedLang);
+      });
+    });
+  }
+
+  // Change key button: unlocks input to enter a new key
+  if (changeKeyBtn) {
+    changeKeyBtn.addEventListener('click', () => {
+      geminiApiKeyInput.disabled = false;
+      geminiApiKeyInput.placeholder = t('apiKeyPlaceholderEmpty');
+      geminiApiKeyInput.value = '';
+      geminiApiKeyInput.focus();
+      changeKeyBtn.style.display = 'none';
+      if (keyConfiguredHint) keyConfiguredHint.style.display = 'none';
+    });
+  }
+
+  // Clear key button: removes saved key from storage
+  if (clearKeyBtn) {
+    clearKeyBtn.addEventListener('click', () => {
+      storedEncryptedKey = '';
+      hasStoredKey = false;
+      geminiApiKeyInput.value = '';
+      chrome.storage.sync.set({ geminiApiKey: '' }, () => {
+        updateKeyStatusUI();
+        showTestResult(t('keyClearedSuccess'), 'success');
       });
     });
   }
@@ -193,11 +244,27 @@ ANALYSIS STRUCTURE:
       customPrompt: '',
       cachedModels: []
     },
-    (items) => {
+    async (items) => {
       currentLang = items.uiLang || 'th';
       applyLanguage(currentLang);
 
-      geminiApiKeyInput.value = items.geminiApiKey || '';
+      // Secure API Key Handling
+      if (items.geminiApiKey && items.geminiApiKey.trim()) {
+        // Automatically encrypt plain text keys if legacy unencrypted
+        if (typeof TS_CRYPTO !== 'undefined' && !TS_CRYPTO.isEncrypted(items.geminiApiKey)) {
+          storedEncryptedKey = await TS_CRYPTO.encrypt(items.geminiApiKey);
+          chrome.storage.sync.set({ geminiApiKey: storedEncryptedKey });
+        } else {
+          storedEncryptedKey = items.geminiApiKey.trim();
+        }
+        hasStoredKey = true;
+      } else {
+        storedEncryptedKey = '';
+        hasStoredKey = false;
+      }
+
+      updateKeyStatusUI();
+
       targetLangSelect.value = (items.targetLang === 'en') ? 'en' : 'th';
       blocklistTextarea.value = items.blocklist || '';
       promptModeSelect.value = items.promptMode || 'learner';
@@ -214,17 +281,6 @@ ANALYSIS STRUCTURE:
       }
     }
   );
-
-  // Toggle API key visibility
-  toggleKeyBtn.addEventListener('click', () => {
-    if (geminiApiKeyInput.type === 'password') {
-      geminiApiKeyInput.type = 'text';
-      toggleKeyBtn.textContent = '🔒';
-    } else {
-      geminiApiKeyInput.type = 'password';
-      toggleKeyBtn.textContent = '👁️';
-    }
-  });
 
   // Populate models dropdown
   function populateModelsDropdown(models, selectedId) {
@@ -290,9 +346,10 @@ ANALYSIS STRUCTURE:
 
   // Test API Key and discover available models
   testKeyBtn.addEventListener('click', () => {
-    const key = geminiApiKeyInput.value.trim();
+    const rawInputKey = geminiApiKeyInput.value.trim();
 
-    if (!key) {
+    // If input is empty and we don't have a stored key
+    if (!rawInputKey && !hasStoredKey) {
       showTestResult(t('testKeyRequired'), 'error');
       return;
     }
@@ -300,8 +357,9 @@ ANALYSIS STRUCTURE:
     testKeyBtn.disabled = true;
     showTestResult(t('testConnecting'), '');
 
+    // Pass input key if user typed one; otherwise pass empty string so background tests stored decrypted key
     chrome.runtime.sendMessage(
-      { action: 'TEST_API_KEY', apiKey: key },
+      { action: 'TEST_API_KEY', apiKey: rawInputKey || '' },
       (response) => {
         testKeyBtn.disabled = false;
         if (response && response.success && response.data) {
@@ -326,9 +384,9 @@ ANALYSIS STRUCTURE:
     testResult.className = `test-result ${type}`;
   }
 
-  // Save options
-  saveBtn.addEventListener('click', () => {
-    const geminiApiKey = geminiApiKeyInput.value.trim();
+  // Save options with AES-GCM encryption for API Key
+  saveBtn.addEventListener('click', async () => {
+    const rawInputKey = geminiApiKeyInput.value.trim();
     const geminiModel = geminiModelSelect.value;
     const targetLang = targetLangSelect.value;
     const blocklist = blocklistTextarea.value.trim();
@@ -337,9 +395,22 @@ ANALYSIS STRUCTURE:
 
     saveBtn.disabled = true;
 
+    let finalApiKey = storedEncryptedKey;
+
+    // If user provided a new key in the input field, encrypt it
+    if (rawInputKey) {
+      if (typeof TS_CRYPTO !== 'undefined') {
+        finalApiKey = await TS_CRYPTO.encrypt(rawInputKey);
+      } else {
+        finalApiKey = rawInputKey;
+      }
+      storedEncryptedKey = finalApiKey;
+      hasStoredKey = true;
+    }
+
     chrome.storage.sync.set(
       {
-        geminiApiKey,
+        geminiApiKey: finalApiKey,
         geminiModel,
         targetLang,
         blocklist,
@@ -349,6 +420,10 @@ ANALYSIS STRUCTURE:
       },
       () => {
         saveBtn.disabled = false;
+        // WIPE input value immediately so it never stays in the DOM
+        geminiApiKeyInput.value = '';
+        updateKeyStatusUI();
+
         saveStatus.textContent = t('saveSuccess');
         setTimeout(() => {
           saveStatus.textContent = '';

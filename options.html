@@ -11,7 +11,7 @@
     <!-- Header -->
     <header class="settings-header">
       <div class="logo-area">
-        <img src="icons/icon48.png" alt="Logo" class="logo-img">
+        <img src="icons/icon128.png" alt="Logo" class="logo-img">
         <div>
           <h1 data-i18n="optionsHeaderTitle">Translate & AI Agent Search</h1>
           <p class="subtitle" data-i18n="optionsHeaderSubtitle">การตั้งค่าส่วนขยาย Google Chrome</p>
@@ -40,11 +40,20 @@
         </p>
 
         <div class="form-group">
-          <label for="geminiApiKey" data-i18n="apiKeyLabel">Google Gemini API Key</label>
+          <div class="api-key-header-row">
+            <label for="geminiApiKey" data-i18n="apiKeyLabel">Google Gemini API Key</label>
+            <div id="keyStatusBadgeContainer" class="key-status-badge-container" style="display: none;">
+              <span class="badge-secure" data-i18n="keyConfiguredBadge">🔒 มีคีย์ที่เข้ารหัสและบันทึกแล้ว</span>
+            </div>
+          </div>
           <div class="input-with-button">
-            <input type="password" id="geminiApiKey" placeholder="วาง API Key ที่นี่ (ขึ้นต้นด้วย AIzaSy...)" data-i18n-placeholder="apiKeyPlaceholder" autocomplete="off">
-            <button type="button" id="toggleKeyBtn" class="btn btn-secondary" title="แสดง/ซ่อนคีย์" data-i18n-title="btnToggleKeyTitle">👁️</button>
+            <input type="password" id="geminiApiKey" placeholder="วาง API Key ที่นี่ (ขึ้นต้นด้วย AIzaSy...)" data-i18n-placeholder="apiKeyPlaceholderEmpty" autocomplete="off">
+            <button type="button" id="changeKeyBtn" class="btn btn-secondary" style="display: none;" data-i18n="btnChangeKey">✏️ เปลี่ยนคีย์</button>
+            <button type="button" id="clearKeyBtn" class="btn btn-secondary btn-danger-soft" style="display: none;" data-i18n="btnClearKey">🗑️ ลบคีย์</button>
             <button type="button" id="testKeyBtn" class="btn btn-secondary" data-i18n="btnTestKey">⚡ ทดสอบเชื่อมต่อ</button>
+          </div>
+          <div id="keyConfiguredHint" class="key-configured-hint" style="display: none;" data-i18n="keyConfiguredHint">
+            คีย์ถูกเข้ารหัสและซ่อนไว้ในระบบเพื่อความปลอดภัย (ไม่แสดงค่าในช่องกรอก)
           </div>
           <span class="helper-text">
             <span data-i18n="apiKeyHelperPrefix">ยังไม่มี API Key? สามารถขอรับฟรีได้ที่ </span>
@@ -167,6 +176,7 @@
     </main>
   </div>
 
+  <script src="crypto.js"></script>
   <script src="i18n.js"></script>
   <script src="options.js"></script>
 </body>

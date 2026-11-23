@@ -1,4 +1,5 @@
 // background.js - Service Worker for Translate & AI Agent Search
+importScripts('crypto.js');
 
 // Target language display names for Thai & English
 const TARGET_LANG_MAP = {
@@ -185,7 +186,10 @@ async function handleTranslation(text, targetLang = 'th') {
  */
 async function handleGeminiExplore(text, contextSentence = '', targetLang = 'th') {
   const settings = await chrome.storage.sync.get(DEFAULT_SETTINGS);
-  const apiKey = settings.geminiApiKey ? settings.geminiApiKey.trim() : '';
+  let apiKey = settings.geminiApiKey ? settings.geminiApiKey.trim() : '';
+  if (apiKey && typeof TS_CRYPTO !== 'undefined') {
+    apiKey = await TS_CRYPTO.decrypt(apiKey);
+  }
 
   if (!apiKey) {
     throw new Error('MISSING_API_KEY');
@@ -389,7 +393,10 @@ async function recordTokenUsage(usageMetadata) {
  */
 async function handleGeminiSubTermExplore(term, parentWord = '', contextSentence = '', targetLang = 'th') {
   const settings = await chrome.storage.sync.get(DEFAULT_SETTINGS);
-  const apiKey = settings.geminiApiKey ? settings.geminiApiKey.trim() : '';
+  let apiKey = settings.geminiApiKey ? settings.geminiApiKey.trim() : '';
+  if (apiKey && typeof TS_CRYPTO !== 'undefined') {
+    apiKey = await TS_CRYPTO.decrypt(apiKey);
+  }
 
   if (!apiKey) {
     throw new Error('MISSING_API_KEY');
@@ -498,11 +505,23 @@ RESPONSE STRUCTURE (Translate all headings into ${langName}):
  * Test Gemini API Key connectivity and fetch available models
  */
 async function testGeminiApiKey(apiKey) {
-  if (!apiKey || !apiKey.trim()) {
+  let keyToTest = apiKey ? apiKey.trim() : '';
+
+  if (!keyToTest) {
+    const settings = await chrome.storage.sync.get(DEFAULT_SETTINGS);
+    keyToTest = settings.geminiApiKey ? settings.geminiApiKey.trim() : '';
+    if (keyToTest && typeof TS_CRYPTO !== 'undefined') {
+      keyToTest = await TS_CRYPTO.decrypt(keyToTest);
+    }
+  } else if (typeof TS_CRYPTO !== 'undefined' && TS_CRYPTO.isEncrypted(keyToTest)) {
+    keyToTest = await TS_CRYPTO.decrypt(keyToTest);
+  }
+
+  if (!keyToTest) {
     throw new Error('กรุณากรอก API Key ก่อนทดสอบ');
   }
 
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey.trim())}`;
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(keyToTest)}`;
   const response = await fetch(endpoint);
 
   if (!response.ok) {

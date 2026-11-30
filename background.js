@@ -1,4 +1,4 @@
-// background.js - Service Worker for Translate & AI Agent Search
+// background.js - Service Worker for Translate & Deep Context
 importScripts('crypto.js');
 
 // Target language display names for Thai & English

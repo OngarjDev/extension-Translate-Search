@@ -1,4 +1,4 @@
-// i18n.js - Localization dictionary for Translate & AI Agent Search (Thai & English only)
+// i18n.js - Localization dictionary for Translate & Deep Context (Thai & English only)
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
     module.exports = factory();
@@ -11,7 +11,7 @@
   const translations = {
     th: {
       // --- Popup Strings ---
-      brandTitle: 'Translate & AI Agent',
+      brandTitle: 'Translate & Deep Context',
       statusActive: 'เปิดใช้งาน',
       statusPaused: 'ปิดการทำงาน',
       switchTitle: 'เปิดการทำงานส่วนขยาย',
@@ -45,8 +45,8 @@
       btnDonate: '❤️ สนับสนุนผลงาน',
 
       // --- Options Page Strings ---
-      optionsPageTitle: 'ตั้งค่า Translate & AI Agent Search',
-      optionsHeaderTitle: 'Translate & AI Agent Search',
+      optionsPageTitle: 'ตั้งค่า Translate & Deep Context',
+      optionsHeaderTitle: 'Translate & Deep Context',
       optionsHeaderSubtitle: 'การตั้งค่าส่วนขยาย Google Chrome',
       sectionAiTitle: 'ตั้งค่า AI Agent (Google Gemini)',
       sectionAiDesc: 'ใช้สำหรับฟีเจอร์สำรวจความหมายเชิงลึกเมื่อคุมคำศัพท์แล้วกดปุ่ม <kbd>Enter</kbd>',
@@ -127,7 +127,7 @@
 
     en: {
       // --- Popup Strings ---
-      brandTitle: 'Translate & AI Agent',
+      brandTitle: 'Translate & Deep Context',
       statusActive: 'Active',
       statusPaused: 'Disabled',
       switchTitle: 'Enable Extension',
@@ -161,8 +161,8 @@
       btnDonate: '❤️ Support Project',
 
       // --- Options Page Strings ---
-      optionsPageTitle: 'Settings - Translate & AI Agent Search',
-      optionsHeaderTitle: 'Translate & AI Agent Search',
+      optionsPageTitle: 'Settings - Translate & Deep Context',
+      optionsHeaderTitle: 'Translate & Deep Context',
       optionsHeaderSubtitle: 'Google Chrome Extension Settings',
       sectionAiTitle: 'AI Agent Settings (Google Gemini)',
       sectionAiDesc: 'Used for in-depth exploration when selecting text and pressing <kbd>Enter</kbd>',
